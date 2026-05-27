@@ -1,0 +1,24 @@
+# Core dependencies
+flask==2.3.3
+python-dotenv==1.0.0
+openai>=2.38.0
+requests==2.31.0
+
+
+# NLP and AI
+textblob==0.17.1
+deep-translator==1.11.4
+newsapi-python==0.2.7
+
+# Audio processing (optional for production)
+# pyaudio==0.2.13
+# SpeechRecognition==3.10.0
+# pyttsx3==2.90
+# sounddevice==0.4.6
+
+# Production dependencies
+gunicorn==21.2.0
+werkzeug==2.3.7
+
+# Development dependencies (uncomment for local development)
+# flask-cors==4.0.0

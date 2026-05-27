@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligent Conversational AI - Privacy Consent</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --panel-bg: rgba(17, 24, 39, 0.6);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --neon-blue: #3b82f6;
+            --neon-purple: #8b5cf6;
+            --text-color: #e5e7eb;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at 50% 50%, #17122c 0%, #08060d 100%);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Ambient glow spheres */
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: 0;
+            pointer-events: none;
+        }
+        body::before {
+            background: rgba(99, 102, 241, 0.12);
+            top: 20%;
+            left: 15%;
+        }
+        body::after {
+            background: rgba(147, 51, 234, 0.12);
+            bottom: 20%;
+            right: 15%;
+        }
+
+        .consent-card {
+            background: var(--panel-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 580px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            z-index: 1;
+            position: relative;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #ffffff 60%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.description {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .scrollbox {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: #d1d5db;
+            text-align: left;
+            margin-bottom: 2rem;
+        }
+
+        .scrollbox::-webkit-scrollbar {
+            width: 6px;
+        }
+        .scrollbox::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.1);
+        }
+        .scrollbox::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.15);
+            border-radius: 10px;
+        }
+        .scrollbox::-webkit-scrollbar-thumb:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .scrollbox h4 {
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .scrollbox p {
+            margin-bottom: 1rem;
+        }
+
+        .consent-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            text-align: left;
+            margin-bottom: 1.5rem;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .consent-item input[type="checkbox"] {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 1.5px solid rgba(255,255,255,0.3);
+            border-radius: 6px;
+            background: rgba(0,0,0,0.2);
+            cursor: pointer;
+            position: relative;
+            margin-top: 2px;
+            transition: all 0.2s ease;
+        }
+
+        .consent-item input[type="checkbox"]:checked {
+            background: var(--neon-blue);
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.4);
+        }
+
+        .consent-item input[type="checkbox"]:checked::after {
+            content: '✓';
+            position: absolute;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 800;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .consent-label {
+            font-size: 0.92rem;
+            color: #d1d5db;
+            line-height: 1.4;
+        }
+
+        button {
+            width: 100%;
+            padding: 0.9rem;
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            border: none;
+            border-radius: 12px;
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.2);
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+            filter: brightness(1.1);
+        }
+
+        button:disabled {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .bottom-nav {
+            margin-top: 2rem;
+        }
+
+        .logout-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+
+        .logout-link:hover {
+            color: #ef4444;
+        }
+    </style>
+</head>
+<body>
+    <div class="consent-card">
+        <h2>Data Privacy Agreement</h2>
+        <p class="description">Please review and consent to how the AI assistant handles data</p>
+
+        <div class="scrollbox">
+            <h4>1. Conversational Logs</h4>
+            <p>We log user interactions locally to enable AI persistent memory. Your conversational data is stored securely in an SQLite database on this local machine and is not shared with any advertising networks.</p>
+            
+            <h4>2. Biometric Authentication</h4>
+            <p>Simulated biometrics (fingerprint hashes, retinal coordinates, face encodings) are stored locally in the application configuration directory. These coordinates are used for verification checks and are fully randomized.</p>
+            
+            <h4>3. Third-party APIs</h4>
+            <p>This assistant connects directly to OpenAI (for conversational intelligence), WeatherAPI (for current conditions), and NewsAPI (for news headlines). When requesting external info, only target queries are submitted.</p>
+        </div>
+
+        <form method="post" id="consentForm">
+            <label class="consent-item">
+                <input type="checkbox" id="checkLogs" onchange="toggleSubmit()" />
+                <span class="consent-label">I consent to the local storage of my chat history and profile variables.</span>
+            </label>
+
+            <label class="consent-item">
+                <input type="checkbox" id="checkAPI" onchange="toggleSubmit()" />
+                <span class="consent-label">I authorize outbound API calls to secure AI endpoints.</span>
+            </label>
+
+            <button type="submit" id="submitBtn" disabled>Accept and Continue</button>
+        </form>
+
+        <div class="bottom-nav">
+            <a href="/logout" class="logout-link">Decline and Exit</a>
+        </div>
+    </div>
+
+    <script>
+        function toggleSubmit() {
+            const logs = document.getElementById('checkLogs').checked;
+            const api = document.getElementById('checkAPI').checked;
+            document.getElementById('submitBtn').disabled = !(logs && api);
+        }
+    </script>
+</body>
+</html>

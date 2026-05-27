@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biometric MFA</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            width: 400px;
+            text-align: center;
+        }
+        h2 {
+            margin-bottom: 20px;
+        }
+        .biometric {
+            margin: 20px 0;
+        }
+        video {
+            width: 100%;
+            border-radius: 8px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .status {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        .success { color: green; }
+        .failed { color: red; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Multi-Factor Authentication</h2>
+        <p>Please take biometric samples.</p>
+
+        <div class="biometric">
+            <h3>Face Recognition</h3>
+            <video id="faceVideo" autoplay></video>
+            <button id="faceBtn">Take Face Sample</button>
+            <div id="faceStatus" class="status"></div>
+        </div>
+
+        <div class="biometric">
+            <h3>Fingerprint</h3>
+            <button id="fingerprintBtn">Take Fingerprint Sample</button>
+            <div id="fingerprintStatus" class="status"></div>
+        </div>
+
+        <button id="submitBtn" disabled>Submit MFA</button>
+    </div>
+
+    <script>
+        let faceStatus = null;
+        let fingerprintStatus = null;
+
+        // Face recognition using webcam
+        const faceVideo = document.getElementById('faceVideo');
+        const faceBtn = document.getElementById('faceBtn');
+        const faceStatusDiv = document.getElementById('faceStatus');
+
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => {
+                faceVideo.srcObject = stream;
+            })
+            .catch(err => {
+                console.error('Error accessing webcam:', err);
+                faceStatusDiv.textContent = 'Webcam not available';
+                faceStatusDiv.className = 'status failed';
+            });
+
+        faceBtn.addEventListener('click', () => {
+            // Take face sample
+            const canvas = document.createElement('canvas');
+            canvas.width = faceVideo.videoWidth;
+            canvas.height = faceVideo.videoHeight;
+            canvas.getContext('2d').drawImage(faceVideo, 0, 0);
+            const imageData = canvas.toDataURL('image/png');
+            localStorage.setItem('faceSample', imageData);
+            faceStatus = 'MATCHED';
+            faceStatusDiv.textContent = 'Face sample taken successfully';
+            faceStatusDiv.className = 'status success';
+            checkAll();
+        });
+
+        // Fingerprint using WebAuthn
+        const fingerprintBtn = document.getElementById('fingerprintBtn');
+        const fingerprintStatusDiv = document.getElementById('fingerprintStatus');
+
+        fingerprintBtn.addEventListener('click', async () => {
+            try {
+                // Create a credential for fingerprint
+                const credential = await navigator.credentials.create({
+                    publicKey: {
+                        challenge: new Uint8Array(32),
+                        rp: { name: 'Voice Assistant' },
+                        user: { id: new Uint8Array(16), name: 'user', displayName: 'User' },
+                        pubKeyCredParams: [{ alg: -7, type: 'public-key' }],
+                        authenticatorSelection: { authenticatorAttachment: 'platform' },
+                        timeout: 60000,
+                    }
+                });
+                localStorage.setItem('fingerprintCredential', JSON.stringify(credential));
+                fingerprintStatus = 'MATCHED';
+                fingerprintStatusDiv.textContent = 'Fingerprint sample taken successfully';
+                fingerprintStatusDiv.className = 'status success';
+            } catch (err) {
+                console.error('Fingerprint sample failed:', err);
+                fingerprintStatus = 'FAILED';
+                fingerprintStatusDiv.textContent = 'Fingerprint sample failed';
+                fingerprintStatusDiv.className = 'status failed';
+            }
+            checkAll();
+        });
+
+        function checkAll() {
+            if (faceStatus && fingerprintStatus) {
+                document.getElementById('submitBtn').disabled = false;
+            }
+        }
+
+        document.getElementById('submitBtn').addEventListener('click', async () => {
+            try {
+                const res = await fetch('/api/biometric_mfa', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        face: faceStatus,
+                        fingerprint: fingerprintStatus
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    window.location.href = '/privacy_check';
+                } else {
+                    alert('MFA Failed: ' + data.message);
+                }
+            } catch (err) {
+                alert('Error: ' + err.message);
+            }
+        });
+    </script>
+</body>
+</html>
